@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: roadguardai-backend
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://roadguardai-frontend.onrender.com
+      - key: ROADGUARD_MODEL_PATH
+        value: /opt/render/project/src/backend/weights/best.pt
+
+  - type: static_site
+    name: roadguardai-frontend
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://roadguardai-backend.onrender.com
